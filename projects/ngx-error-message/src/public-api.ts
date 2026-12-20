@@ -11,4 +11,9 @@ export * from './lib/ngx-error-message.token'
 export * from './lib/ngx-error-message.translator'
 export * from './lib/ngx-error-message-interfaces'
 export * from './lib/provide-ngx-error-message'
-export { regEx, DEFAULT_ERROR_PRIORITY } from './lib/ngx-error-message-constant'
+export {
+  regEx,
+  DEFAULT_ERROR_PRIORITY,
+  DEFAULT_CLASS_NAMES,
+  DEFAULT_WHEN,
+} from './lib/ngx-error-message-constant'

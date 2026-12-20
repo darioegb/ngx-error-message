@@ -1,5 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { provideZonelessChangeDetection, signal } from '@angular/core'
+import {
+  APP_ID,
+  input,
+  provideZonelessChangeDetection,
+  signal,
+} from '@angular/core'
 import {
   Component,
   ChangeDetectionStrategy,
@@ -7,6 +12,7 @@ import {
 } from '@angular/core'
 import {
   FormBuilder,
+  FormControl,
   FormGroup,
   ReactiveFormsModule,
   Validators,
@@ -20,7 +26,11 @@ import {
 } from '@angular/forms/signals'
 
 import { NgxErrorMessageDirective, regEx } from '../public-api'
-import { provideNgxErrorMessage, withErrorMessageConfig } from '../public-api'
+import {
+  provideNgxErrorMessage,
+  withErrorComponent,
+  withErrorMessageConfig,
+} from '../public-api'
 import { ENGLISH_TRANSLATIONS } from '@testing/translations'
 
 @Component({
@@ -300,5 +310,199 @@ describe('NgxErrorMessageDirective with a Signal Forms field ([formField])', () 
     expect(message?.textContent).toBe(
       ENGLISH_TRANSLATIONS.validations.pattern.numeric,
     )
+  })
+})
+
+@Component({
+  template: `<form [formGroup]="form">
+    <input formControlName="first" ngxErrorMessage />
+    <input
+      formControlName="second"
+      ngxErrorMessage
+      [classNames]="{ control: 'own-control', message: 'own-message' }"
+      [when]="'touched'"
+    />
+  </form>`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ReactiveFormsModule, NgxErrorMessageDirective],
+})
+class GlobalDefaultsHostComponent {
+  form = new FormGroup({
+    first: new FormControl('', Validators.required),
+    second: new FormControl('', Validators.required),
+  })
+}
+
+describe('NgxErrorMessageDirective with app-wide classNames/when defaults', () => {
+  let fixture: ComponentFixture<GlobalDefaultsHostComponent>
+  let element: HTMLElement
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [GlobalDefaultsHostComponent],
+      providers: [
+        provideNgxErrorMessage(
+          withErrorMessageConfig({
+            errorMessages: ENGLISH_TRANSLATIONS.validations,
+            // Partial on purpose: `message` keeps the built-in default.
+            classNames: { control: 'is-invalid' },
+            when: 'invalid',
+          }),
+        ),
+      ],
+    }).compileComponents()
+
+    fixture = TestBed.createComponent(GlobalDefaultsHostComponent)
+    element = fixture.nativeElement as HTMLElement
+    fixture.detectChanges()
+  })
+
+  it('uses the configured `when` and merges a partial `classNames` over the defaults', () => {
+    const input = element.querySelector('input[formcontrolname="first"]')!
+    // `when: 'invalid'` from config: no touch needed.
+    expect(input.classList.contains('is-invalid')).toBe(true)
+    expect(input.classList.contains('error-container')).toBe(false)
+    expect(
+      input.parentElement!.querySelector('small.error-message')?.textContent,
+    ).toBe(ENGLISH_TRANSLATIONS.validations.required)
+  })
+
+  it('lets the inputs override the app-wide defaults per field', () => {
+    const input = element.querySelector('input[formcontrolname="second"]')!
+    // `[when]="'touched'"` overrides the configured `'invalid'`.
+    expect(input.classList.contains('own-control')).toBe(false)
+
+    fixture.componentInstance.form.controls.second.markAsTouched()
+    fixture.detectChanges()
+
+    expect(input.classList.contains('own-control')).toBe(true)
+    expect(element.querySelector('small.own-message')?.textContent).toBe(
+      ENGLISH_TRANSLATIONS.validations.required,
+    )
+  })
+})
+
+@Component({
+  selector: 'ngx-test-custom-error',
+  template: `<p [id]="id()" class="custom-error" [class]="messageClass()">
+    {{ message() }}
+  </p>`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class CustomErrorComponent {
+  readonly message = input('')
+  readonly messageClass = input('')
+  readonly id = input<string>()
+}
+
+@Component({
+  template: `<form [formGroup]="form">
+    <input formControlName="name" ngxErrorMessage [when]="'invalid'" />
+  </form>`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ReactiveFormsModule, NgxErrorMessageDirective],
+})
+class CustomComponentHostComponent {
+  form = new FormGroup({ name: new FormControl('', Validators.required) })
+}
+
+describe('NgxErrorMessageDirective with withErrorComponent()', () => {
+  it('renders the configured component, wired to aria-describedby', async () => {
+    await TestBed.configureTestingModule({
+      imports: [CustomComponentHostComponent],
+      providers: [
+        provideNgxErrorMessage(
+          withErrorMessageConfig({
+            errorMessages: ENGLISH_TRANSLATIONS.validations,
+          }),
+          withErrorComponent(CustomErrorComponent),
+        ),
+      ],
+    }).compileComponents()
+
+    const fixture = TestBed.createComponent(CustomComponentHostComponent)
+    fixture.detectChanges()
+    const element = fixture.nativeElement as HTMLElement
+
+    expect(element.querySelector('small')).toBeNull()
+    const rendered = element.querySelector('ngx-test-custom-error p')
+    expect(rendered?.textContent?.trim()).toBe(
+      ENGLISH_TRANSLATIONS.validations.required,
+    )
+    expect(rendered?.classList.contains('error-message')).toBe(true)
+
+    const describedBy = element
+      .querySelector('input')!
+      .getAttribute('aria-describedby')
+    expect(describedBy).toBeTruthy()
+    expect(rendered?.id).toBe(describedBy)
+  })
+})
+
+describe('NgxErrorMessageDirective message ids', () => {
+  const describedByIds = async (): Promise<string[]> => {
+    const fixture = TestBed.createComponent(GlobalDefaultsHostComponent)
+    fixture.detectChanges()
+    fixture.componentInstance.form.markAllAsTouched()
+    fixture.detectChanges()
+    return Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('input'),
+    ).map((input) => input.getAttribute('aria-describedby')!)
+  }
+
+  it('counts from zero per app instance, so server and client agree', async () => {
+    await TestBed.configureTestingModule({
+      imports: [GlobalDefaultsHostComponent],
+      providers: [
+        // TestBed defaults APP_ID to 'a'; a real app's default is 'ng'.
+        { provide: APP_ID, useValue: 'ng' },
+        provideNgxErrorMessage(
+          withErrorMessageConfig({
+            errorMessages: ENGLISH_TRANSLATIONS.validations,
+          }),
+        ),
+      ],
+    }).compileComponents()
+    expect(await describedByIds()).toEqual([
+      'ngx-error-message-0',
+      'ngx-error-message-1',
+    ])
+
+    // A fresh root injector, as a new SSR request would get.
+    TestBed.resetTestingModule()
+    await TestBed.configureTestingModule({
+      imports: [GlobalDefaultsHostComponent],
+      providers: [
+        // TestBed defaults APP_ID to 'a'; a real app's default is 'ng'.
+        { provide: APP_ID, useValue: 'ng' },
+        provideNgxErrorMessage(
+          withErrorMessageConfig({
+            errorMessages: ENGLISH_TRANSLATIONS.validations,
+          }),
+        ),
+      ],
+    }).compileComponents()
+    expect(await describedByIds()).toEqual([
+      'ngx-error-message-0',
+      'ngx-error-message-1',
+    ])
+  })
+
+  it('folds a non-default APP_ID into the id', async () => {
+    await TestBed.configureTestingModule({
+      imports: [GlobalDefaultsHostComponent],
+      providers: [
+        { provide: APP_ID, useValue: 'shop' },
+        provideNgxErrorMessage(
+          withErrorMessageConfig({
+            errorMessages: ENGLISH_TRANSLATIONS.validations,
+          }),
+        ),
+      ],
+    }).compileComponents()
+    expect(await describedByIds()).toEqual([
+      'ngx-error-message-shop-0',
+      'ngx-error-message-shop-1',
+    ])
   })
 })

@@ -1,3 +1,5 @@
+import { ClassNames, ErrorWhenType } from './ngx-error-message-interfaces'
+
 const octetPattern = '(25[0-5]|2[0-4]\\d|1\\d{2}|\\d{1,2})'
 const countryCode = '\\+?[-.\\s]?\\d{1,2}[-.\\s]?'
 const areaCode = '\\(?\\d{3}\\)?'
@@ -32,3 +34,10 @@ export const DEFAULT_ERROR_PRIORITY = [
   'min',
   'max',
 ]
+
+export const DEFAULT_CLASS_NAMES: ClassNames = {
+  control: 'error-container',
+  message: 'error-message',
+}
+
+export const DEFAULT_WHEN: ErrorWhenType[] = ['invalid', 'touched']

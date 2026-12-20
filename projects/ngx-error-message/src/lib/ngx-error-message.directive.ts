@@ -1,6 +1,7 @@
 import {
   ComponentRef,
   Directive,
+  Type,
   DestroyRef,
   OnInit,
   ViewContainerRef,
@@ -12,15 +13,18 @@ import {
 } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { NgControl } from '@angular/forms'
-import { NgxErrorMessageComponent } from './ngx-error-message.component'
+import { DEFAULT_CLASS_NAMES, DEFAULT_WHEN } from './ngx-error-message-constant'
+import { NgxErrorMessageIdGenerator } from './ngx-error-message-id'
 import {
   ClassNames,
   ErrorPriority,
   ErrorWhenType,
 } from './ngx-error-message-interfaces'
 import { NgxErrorMessageService } from './ngx-error-message.service'
-
-let nextMessageId = 0
+import {
+  NGX_ERROR_MESSAGE_COMPONENT,
+  NGX_ERROR_MESSAGE_CONFIG,
+} from './ngx-error-message.token'
 
 @Directive({
   selector: '[ngxErrorMessage]',
@@ -32,29 +36,37 @@ let nextMessageId = 0
   },
 })
 export class NgxErrorMessageDirective implements OnInit {
+  // Read before the inputs below: their defaults come from it.
+  private readonly config = inject(NGX_ERROR_MESSAGE_CONFIG)
+
   readonly fieldName = input('', { alias: 'ngxErrorMessage' })
   readonly classNames = input<ClassNames>({
-    control: 'error-container',
-    message: 'error-message',
+    ...DEFAULT_CLASS_NAMES,
+    ...this.config.classNames,
   })
   readonly patternKey = input<string>()
-  readonly when = input<ErrorWhenType | ErrorWhenType[]>(['invalid', 'touched'])
+  readonly when = input<ErrorWhenType | ErrorWhenType[]>(
+    this.config.when ?? DEFAULT_WHEN,
+  )
   readonly errorPriority = input<ErrorPriority[]>()
 
   private readonly ngControl = inject(NgControl)
   private readonly container = inject(ViewContainerRef)
   private readonly errorMessageService = inject(NgxErrorMessageService)
   private readonly destroyRef = inject(DestroyRef)
+  private readonly errorComponent: Type<unknown> = inject(
+    NGX_ERROR_MESSAGE_COMPONENT,
+  )
 
   // Stable id linking the host control to its generated `<small>` via
   // `aria-describedby`, so assistive tech announces the association, not
   // just the `aria-live` region on its own.
-  protected readonly messageId = `ngx-error-message-${nextMessageId++}`
+  protected readonly messageId = inject(NgxErrorMessageIdGenerator).nextId()
 
   // `NgControl`'s invalid/touched/etc. getters aren't signals, so this is
   // bumped on every control event to force `hasError`/`message` to recompute.
   private readonly revision = signal(0)
-  private componentRef?: ComponentRef<NgxErrorMessageComponent>
+  private componentRef?: ComponentRef<unknown>
 
   readonly hasError = computed(() => {
     this.revision()
@@ -89,9 +101,7 @@ export class NgxErrorMessageDirective implements OnInit {
       if (!message && !this.componentRef) {
         return
       }
-      this.componentRef ??= this.container.createComponent(
-        NgxErrorMessageComponent,
-      )
+      this.componentRef ??= this.container.createComponent(this.errorComponent)
       this.componentRef.setInput('id', this.messageId)
       this.componentRef.setInput('message', message)
       this.componentRef.setInput('messageClass', this.classNames().message)
