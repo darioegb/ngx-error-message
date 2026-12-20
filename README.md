@@ -210,6 +210,29 @@ To display a message for each error, your JSON file should look like this:
 
 Make sure to respect all key names and the name of the `param` variable. Changing these keys may cause the library to not work as expected.
 
+#### Message params
+
+Messages can use `{{fieldName}}` (the directive's `ngxErrorMessage` value) and `{{param}}` (one value from the error). Since v4.2.0, every string, number or boolean in the validator's error object is also available by name:
+
+| Validator                 | Placeholders                             |
+| ------------------------- | ---------------------------------------- |
+| `Validators.minLength(n)` | `{{requiredLength}}`, `{{actualLength}}` |
+| `Validators.maxLength(n)` | `{{requiredLength}}`, `{{actualLength}}` |
+| `Validators.min(n)`       | `{{min}}`, `{{actual}}`                  |
+| `Validators.max(n)`       | `{{max}}`, `{{actual}}`                  |
+| `Validators.pattern(...)` | `{{requiredPattern}}`, `{{actualValue}}` |
+| Your own validator        | each value it returns, by key            |
+
+```typescript
+errorMessages: {
+  minlength: '{{fieldName}} needs {{requiredLength}} characters, you typed {{actualLength}}.',
+  // custom validator returning { range: { min, max, actual } }
+  range: '{{fieldName}} must be between {{min}} and {{max}} (you entered {{actual}}).',
+}
+```
+
+A placeholder with no matching value renders empty. Signal Forms doesn't report the actual length or value, so `{{actualLength}}` and `{{actual}}` stay empty there. See the [Message Params guide](https://darioegb.github.io/ngx-error-message/guides/message-params).
+
 **Step 3:**
 Add the following classes to your `styles.css` file. You can customize these styles or ignore the border and color styles.
 
@@ -315,6 +338,14 @@ file:
 }
 ```
 
+To change the classes for every field at once (since v4.2.0), pass `classNames` to `withErrorMessageConfig()`; keys you leave out keep their defaults, and the per-field input still wins:
+
+```typescript
+provideNgxErrorMessage(
+  withErrorMessageConfig({ classNames: { control: 'is-invalid' } }),
+)
+```
+
 ### Custom conditions for showing error messages
 
 The `when` attribute allows you to specify custom conditions under which the error message is shown. This attribute can accept a ErrorWhenType or an array of ErrorWhenType. By default, the error message is shown when the form control is invalid and touched. You can customize this behavior by providing specific conditions.
@@ -338,6 +369,22 @@ The ErrorWhenType type:
 ```typescript
 type ErrorWhenType = 'dirty' | 'invalid' | 'pristine' | 'touched' | 'untouched'
 ```
+
+To change the condition for every field at once (since v4.2.0), pass `when` to `withErrorMessageConfig()`; the per-field input still wins:
+
+```typescript
+provideNgxErrorMessage(withErrorMessageConfig({ when: ['invalid', 'dirty'] }))
+```
+
+### Custom error component
+
+Since v4.2.0, `withErrorComponent()` renders your own component instead of the built-in `<small>`. It must declare `message`, `messageClass` and `id` inputs, and put `id` on the element holding the message so `aria-describedby` keeps working:
+
+```typescript
+provideNgxErrorMessage(withErrorComponent(FieldErrorComponent))
+```
+
+See the [Custom Error Component guide](https://darioegb.github.io/ngx-error-message/guides/custom-error-component) for a full example.
 
 ### Adding a New Validation Pattern
 

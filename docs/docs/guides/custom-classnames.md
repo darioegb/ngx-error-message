@@ -34,3 +34,21 @@ Define the matching classes in your stylesheet:
   color: blue;
 }
 ```
+
+## App-wide default
+
+:::info
+Available since **v4.2.0**.
+:::
+
+To change the classes for every field at once, pass `classNames` to `withErrorMessageConfig()`. Any key you leave out keeps its built-in default:
+
+```typescript
+provideNgxErrorMessage(
+  withErrorMessageConfig({
+    classNames: { control: 'is-invalid', message: 'invalid-feedback' },
+  }),
+)
+```
+
+The `classNames` input on a single field still wins over the app-wide value. The built-in defaults are exported as `DEFAULT_CLASS_NAMES`.

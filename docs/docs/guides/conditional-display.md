@@ -25,3 +25,21 @@ By default, an error message is shown when the control is `invalid` and `touched
 ```typescript
 type ErrorWhenType = 'dirty' | 'invalid' | 'pristine' | 'touched' | 'untouched'
 ```
+
+## App-wide default
+
+:::info
+Available since **v4.2.0**.
+:::
+
+To change the condition for every field at once, pass `when` to `withErrorMessageConfig()`:
+
+```typescript
+provideNgxErrorMessage(
+  withErrorMessageConfig({
+    when: ['invalid', 'dirty'],
+  }),
+)
+```
+
+The `when` input on a single field still wins over the app-wide value. The built-in default is exported as `DEFAULT_WHEN` (`['invalid', 'touched']`).

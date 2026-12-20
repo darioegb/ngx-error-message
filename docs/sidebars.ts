@@ -23,12 +23,14 @@ const sidebars: SidebarsConfig = {
       label: 'Guides',
       items: [
         'guides/i18n',
+        'guides/message-params',
         'guides/custom-classnames',
         'guides/conditional-display',
         'guides/custom-patterns',
         'guides/custom-validators',
         'guides/signal-forms',
         'guides/accessibility',
+        'guides/custom-error-component',
       ],
     },
     {

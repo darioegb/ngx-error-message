@@ -14,8 +14,12 @@ interface ErrorMessageConfig {
   patternsPrefix?: string
   errorMessages?: Record<string, string | Record<string, string>>
   errorPriority?: string[]
+  classNames?: Partial<ClassNames> // since v4.2.0
+  when?: ErrorWhenType | ErrorWhenType[] // since v4.2.0
 }
 ```
+
+`classNames` and `when` set app-wide defaults for the directive inputs of the same name; see [Custom Class Names](./guides/custom-classnames#app-wide-default) and [Conditional Display](./guides/conditional-display#app-wide-default).
 
 ## With internationalization
 
@@ -72,6 +76,18 @@ errorMessages: {
   avoidMultipleZero: 'It cannot start with multiple zeros.',
 },
 ```
+
+## Message params
+
+Messages accept placeholders such as `{{fieldName}}` and `{{param}}`. Since **v4.2.0**, every value in the validator's error object is also available by name, e.g. `{{requiredLength}}` and `{{actualLength}}` for `minlength`, or `{{min}}` and `{{actual}}` for `min`:
+
+```typescript
+errorMessages: {
+  minlength: '{{fieldName}} needs {{requiredLength}} characters (you typed {{actualLength}}).',
+}
+```
+
+See [Message Params](./guides/message-params) for the values each validator provides and how to use them with custom validators.
 
 ## Error priority
 
