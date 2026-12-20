@@ -1,0 +1,53 @@
+<div class="form-container">
+  <form [formGroup]="form" class="form-horizontal">
+    <h2>Customization</h2>
+    <p class="text-body-secondary">
+      App-wide <code>classNames</code> and <code>when</code> defaults, a custom
+      error component, and every error value usable as a message param. Errors
+      show once a field is <em>dirty</em> and invalid.
+    </p>
+    <div class="mb-3">
+      <input
+        type="text"
+        formControlName="name"
+        placeholder="Name (min 3 characters)"
+        class="form-control"
+        ngxErrorMessage="Name"
+      />
+    </div>
+    <div class="mb-3">
+      <input
+        type="number"
+        formControlName="age"
+        placeholder="Age (min 18)"
+        class="form-control"
+        ngxErrorMessage="Age"
+      />
+    </div>
+    <div class="mb-3">
+      <input
+        type="number"
+        formControlName="guests"
+        placeholder="Guests (custom range validator, 1 to 10)"
+        class="form-control"
+        ngxErrorMessage="Guests"
+      />
+    </div>
+    <div class="mb-3">
+      <input
+        type="text"
+        formControlName="nickname"
+        placeholder="Nickname (per-field override)"
+        class="form-control"
+        ngxErrorMessage="Nickname"
+        when="invalid"
+        [classNames]="{ control: 'border-warning', message: 'text-warning' }"
+      />
+    </div>
+  </form>
+</div>
+
+<app-code-snippet
+  [usage]="usageSnippet"
+  [setup]="setupSnippet"
+></app-code-snippet>
