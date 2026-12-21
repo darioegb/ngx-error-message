@@ -1,3 +1,10 @@
+## 4.2.0 (2026-12-21)
+
+* Merge pull request #12 from darioegb/feat/v4-config-and-custom-component ([92ba5ef](https://github.com/darioegb/ngx-error-message/commit/92ba5ef)), closes [#12](https://github.com/darioegb/ngx-error-message/issues/12)
+* docs: document message params, app-wide defaults and the custom error component ([9ccde99](https://github.com/darioegb/ngx-error-message/commit/9ccde99))
+* feat: add message params, app-wide defaults and a custom error component ([b1e9d89](https://github.com/darioegb/ngx-error-message/commit/b1e9d89))
+* feat(showcase): add a Customization page for the new options ([8af8519](https://github.com/darioegb/ngx-error-message/commit/8af8519))
+
 ## <small>4.1.1 (2026-10-27)</small>
 
 * fix(ci): force a single @semantic-release/npm resolution via pnpm override ([c30d555](https://github.com/darioegb/ngx-error-message/commit/c30d555))
