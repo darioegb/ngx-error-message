@@ -33,4 +33,6 @@ Mientras el control es válido, o antes de que se muestre el mensaje de error (s
 
 El `id` se genera una vez por instancia de la directiva y es estable entre renders, así que la asociación no se rompe a medida que el mensaje se actualiza (por ejemplo, cuando el control pasa de estar inválido por `required` a estarlo por `email` sin llegar a ser válido en el medio).
 
+Desde **v4.2.0**, los ids se cuentan por instancia de la aplicación y no por carga de página. Con renderizado en el servidor (SSR), el servidor y el navegador generan los mismos ids en el mismo orden. Si configurás un `APP_ID` propio (por ejemplo, para tener varias apps de Angular en la misma página), se incluye en el id: `ngx-error-message-shop-0`.
+
 Ambos atributos están controlados por el mismo estado `hasError()` usado para renderizar el mensaje, así que siempre se mantienen sincronizados con lo que se ve en pantalla - no hay nada extra que conectar.

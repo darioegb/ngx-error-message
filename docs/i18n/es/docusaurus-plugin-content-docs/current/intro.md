@@ -22,6 +22,7 @@ import LiveDemo from '@site/src/components/LiveDemo'
 - ✅ **Basada en signals** — reactiva por construcción, compatible con zoneless _(desde v4.0)_
 - ✅ **Accesible por defecto** — `aria-invalid` y `aria-describedby` se configuran automáticamente en el input, sin necesidad de configuración _(desde v4.1)_
 - ✅ **Internacionalización** — integración opcional con `@ngx-translate/core` vía un entry point secundario, así que no es una dependencia obligatoria _(entry point secundario desde v4.0)_
+- ✅ **Mensajes con más datos** — `{{fieldName}}`, `{{param}}` y cada valor del error del validador (`{{requiredLength}}`, `{{actualLength}}`, `{{min}}`...) disponibles en tus mensajes _(valores del error desde v4.2)_
 - ✅ **Estilos personalizables** — sobrescribí las clases CSS usadas para el contenedor y el mensaje de error
 - ✅ **Visualización condicional** — controlá exactamente cuándo se debe mostrar un error (`touched`, `dirty`, `invalid`, ...)
 - ✅ **Prioridad de errores configurable** — decidí cuál error gana cuando un control falla más de un validador a la vez _(desde v4.0)_

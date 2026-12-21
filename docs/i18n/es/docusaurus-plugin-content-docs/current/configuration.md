@@ -14,8 +14,12 @@ interface ErrorMessageConfig {
   patternsPrefix?: string
   errorMessages?: Record<string, string | Record<string, string>>
   errorPriority?: string[]
+  classNames?: Partial<ClassNames> // desde v4.2.0
+  when?: ErrorWhenType | ErrorWhenType[] // desde v4.2.0
 }
 ```
+
+`classNames` y `when` definen valores por defecto para toda la app de los inputs de la directiva con el mismo nombre; ver [Nombres de Clases Personalizados](./guides/custom-classnames#valor-por-defecto-para-toda-la-app) y [Visualización Condicional](./guides/conditional-display#valor-por-defecto-para-toda-la-app).
 
 ## Con internacionalización
 
@@ -72,6 +76,18 @@ errorMessages: {
   avoidMultipleZero: 'It cannot start with multiple zeros.',
 },
 ```
+
+## Parámetros de los mensajes
+
+Los mensajes aceptan placeholders como `{{fieldName}}` y `{{param}}`. Desde **v4.2.0**, cada valor del objeto de error del validador también está disponible por su nombre, por ejemplo `{{requiredLength}}` y `{{actualLength}}` para `minlength`, o `{{min}}` y `{{actual}}` para `min`:
+
+```typescript
+errorMessages: {
+  minlength: '{{fieldName}} necesita {{requiredLength}} caracteres (escribiste {{actualLength}}).',
+}
+```
+
+Mirá [Parámetros de los Mensajes](./guides/message-params) para ver los valores que da cada validador y cómo usarlos con validadores propios.
 
 ## Prioridad de errores
 

@@ -35,3 +35,7 @@ Then add the corresponding message:
   }
 }
 ```
+
+## Messages with more than one value
+
+If your validator's error carries several values, for example `{ range: { min: 1, max: 10, actual: 25 } }`, each one is available in the message by name (`{{min}}`, `{{max}}`, `{{actual}}`) since v4.2.0. See [Message Params](./message-params).

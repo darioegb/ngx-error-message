@@ -1,10 +1,14 @@
 import {
   ClassNames,
+  DEFAULT_CLASS_NAMES,
   DEFAULT_ERROR_PRIORITY,
+  DEFAULT_WHEN,
   ERROR_MESSAGE_CONFIG,
   ErrorMessageConfig,
   ErrorPriority,
   ErrorWhenType,
+  NGX_ERROR_MESSAGE_COMPONENT,
+  NGX_ERROR_MESSAGE_CONFIG,
   NGX_ERROR_MESSAGE_TRANSLATOR,
   NgxErrorMessageComponent,
   NgxErrorMessageDirective,
@@ -15,6 +19,7 @@ import {
   ResolvedErrorMessageConfig,
   provideNgxErrorMessage,
   regEx,
+  withErrorComponent,
   withErrorMessageConfig,
 } from './public-api'
 
@@ -31,6 +36,17 @@ describe('public-api', () => {
     expect(DEFAULT_ERROR_PRIORITY).toBeTruthy()
     expect(typeof provideNgxErrorMessage).toBe('function')
     expect(typeof withErrorMessageConfig).toBe('function')
+    expect(typeof withErrorComponent).toBe('function')
+    expect(NGX_ERROR_MESSAGE_COMPONENT).toBeTruthy()
+    expect(DEFAULT_CLASS_NAMES).toEqual({
+      control: 'error-container',
+      message: 'error-message',
+    })
+    expect(DEFAULT_WHEN).toEqual(['invalid', 'touched'])
+  })
+
+  it('keeps ERROR_MESSAGE_CONFIG as an alias of NGX_ERROR_MESSAGE_CONFIG', () => {
+    expect(ERROR_MESSAGE_CONFIG).toBe(NGX_ERROR_MESSAGE_CONFIG)
   })
 
   it('exports provideNgxErrorMessage and withErrorMessageConfig as composable Provider factories', () => {

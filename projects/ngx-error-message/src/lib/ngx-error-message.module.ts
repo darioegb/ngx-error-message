@@ -1,4 +1,4 @@
-import { ModuleWithProviders, NgModule } from '@angular/core'
+import { ModuleWithProviders, NgModule, isDevMode } from '@angular/core'
 import { CommonModule } from '@angular/common'
 
 import { NgxErrorMessageComponent } from './ngx-error-message.component'
@@ -9,6 +9,22 @@ import {
   provideNgxErrorMessage,
   withErrorMessageConfig,
 } from './provide-ngx-error-message'
+
+let deprecationWarned = false
+
+function warnDeprecated(): void {
+  if (deprecationWarned || !isDevMode()) {
+    return
+  }
+  deprecationWarned = true
+  console.warn(
+    '[ngx-error-message] NgxErrorMessageModule is deprecated and will be ' +
+      'removed in the next major version. Use provideNgxErrorMessage() ' +
+      'instead (it returns a plain Provider[] that also works in an ' +
+      "NgModule's providers array) and import NgxErrorMessageDirective " +
+      'directly. See https://darioegb.github.io/ngx-error-message/getting-started/module',
+  )
+}
 
 /**
  * @deprecated Use `provideNgxErrorMessage()` instead. Will be removed in a
@@ -27,6 +43,12 @@ import {
   exports: [NgxErrorMessageDirective],
 })
 export class NgxErrorMessageModule {
+  // Runs once per module injector, so it covers `forRoot()`, `forChild()`
+  // and a bare `imports: [NgxErrorMessageModule]` alike.
+  constructor() {
+    warnDeprecated()
+  }
+
   static forRoot(
     config?: ErrorMessageConfig,
   ): ModuleWithProviders<NgxErrorMessageModule> {

@@ -243,3 +243,87 @@ describe('NgxErrorMessageService', () => {
     })
   })
 })
+
+describe('NgxErrorMessageService interpolation params', () => {
+  let service: NgxErrorMessageService
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: provideNgxErrorMessage(
+        withErrorMessageConfig({
+          errorMessages: {
+            required: '{{fieldName}} is required.',
+            minlength:
+              '{{fieldName}} needs {{requiredLength}} characters, got {{actualLength}}.',
+            maxlength: 'Max {{param}} ({{requiredLength}}).',
+            min: 'At least {{min}}, got {{actual}}.',
+            range: '{{fieldName}}: {{min}} to {{max}}, got {{actual}}.',
+            pattern: { custom: 'Does not match {{requiredPattern}}.' },
+          },
+        }),
+      ),
+    })
+    service = TestBed.inject(NgxErrorMessageService)
+  })
+
+  it('exposes every primitive of a Reactive Forms error as a param', () => {
+    expect(
+      service.getErrorMessage(
+        { minlength: { requiredLength: 5, actualLength: 3 } },
+        undefined,
+        'Username',
+      ),
+    ).toBe('Username needs 5 characters, got 3.')
+    expect(service.getErrorMessage({ min: { min: 18, actual: 12 } })).toBe(
+      'At least 18, got 12.',
+    )
+  })
+
+  it('exposes every value of a custom validator error, not just one', () => {
+    expect(
+      service.getErrorMessage(
+        { range: { min: 1, max: 10, actual: 25 } },
+        undefined,
+        'Guests',
+      ),
+    ).toBe('Guests: 1 to 10, got 25.')
+  })
+
+  it('keeps {{param}} working next to the new params', () => {
+    expect(
+      service.getErrorMessage({
+        maxlength: { requiredLength: 10, actualLength: 15 },
+      }),
+    ).toBe('Max 10 (10).')
+  })
+
+  it('exposes the pattern error details to pattern messages', () => {
+    expect(
+      service.getErrorMessage(
+        { pattern: { requiredPattern: '^[a-z]+$', actualValue: 'A1' } },
+        'custom',
+      ),
+    ).toBe('Does not match ^[a-z]+$.')
+  })
+
+  it('maps Signal Forms errors onto the same param names as Reactive Forms', () => {
+    expect(
+      service.getErrorMessage({
+        minLength: { kind: 'minLength', minLength: 5, fieldTree: {} },
+      }),
+    ).toBe(' needs 5 characters, got .')
+    expect(service.getErrorMessage({ min: { kind: 'min', min: 18 } })).toBe(
+      'At least 18, got .',
+    )
+  })
+
+  it('does not let an error detail override fieldName', () => {
+    expect(
+      service.getErrorMessage(
+        { required: { fieldName: 'from-error' } },
+        undefined,
+        'Email',
+      ),
+    ).toBe('Email is required.')
+  })
+})

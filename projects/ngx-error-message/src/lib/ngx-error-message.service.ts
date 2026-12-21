@@ -6,13 +6,14 @@ import {
   ErrorPriority,
   ResolvedErrorMessageConfig,
 } from './ngx-error-message-interfaces'
-import { ERROR_MESSAGE_CONFIG } from './ngx-error-message.token'
+import { NGX_ERROR_MESSAGE_CONFIG } from './ngx-error-message.token'
 import { NGX_ERROR_MESSAGE_TRANSLATOR } from './ngx-error-message.translator'
 
 @Injectable()
 export class NgxErrorMessageService {
-  private readonly config =
-    inject<ResolvedErrorMessageConfig>(ERROR_MESSAGE_CONFIG)
+  private readonly config = inject<ResolvedErrorMessageConfig>(
+    NGX_ERROR_MESSAGE_CONFIG,
+  )
   private readonly translator = inject(NGX_ERROR_MESSAGE_TRANSLATOR)
 
   getErrorMessage(
@@ -37,19 +38,39 @@ export class NgxErrorMessageService {
     }
 
     const errorValue = this.toReactiveShape(rawValue as Record<string, unknown>)
+    const details = this.toParams(errorValue)
 
     if (errorKey === 'pattern') {
       const patternErrorKey = this.patternMatchExpression(
         errorValue,
         patternKey,
       )
-      return this.getMessage(patternErrorKey, fieldName)
+      return this.getMessage(patternErrorKey, fieldName, undefined, details)
     }
     const requiredValue = this.getValueByRegexFromObject(
       errorValue,
       requiredRegex,
     )
-    return this.getMessage(errorKey, fieldName, requiredValue)
+    return this.getMessage(errorKey, fieldName, requiredValue, details)
+  }
+
+  /**
+   * Every primitive in the error's detail object becomes an interpolation
+   * param, e.g. `{{requiredLength}}`/`{{actualLength}}` for `minlength` or
+   * `{{min}}`/`{{actual}}` for `min`. Nested objects (Signal Forms'
+   * `fieldTree`, for one) are skipped: they don't stringify to anything a
+   * message could use.
+   */
+  private toParams(
+    errorValue: Record<string, unknown>,
+  ): Record<string, string> {
+    return Object.fromEntries(
+      Object.entries(errorValue)
+        .filter(([, value]) =>
+          ['string', 'number', 'boolean'].includes(typeof value),
+        )
+        .map(([key, value]) => [key, String(value)]),
+    )
   }
 
   /**
@@ -87,7 +108,20 @@ export class NgxErrorMessageService {
     if (kind === 'pattern' && detail instanceof RegExp) {
       return { requiredPattern: detail.toString() }
     }
-    return detail === undefined ? {} : { requiredValue: detail }
+    if (detail === undefined) {
+      return {}
+    }
+    // `requiredValue` first: it's what `{{param}}` resolves to (see
+    // `getValueByRegexFromObject`). The rest mirror Reactive Forms' detail
+    // names (`requiredLength`, `min`, `max`) so one dictionary interpolates
+    // the same params under both form systems.
+    return {
+      requiredValue: detail,
+      ...((kind === 'minLength' || kind === 'maxLength') && {
+        requiredLength: detail,
+      }),
+      [kind]: detail,
+    }
   }
 
   private pickErrorKey(
@@ -144,8 +178,14 @@ export class NgxErrorMessageService {
     return typeof value === 'string' ? value : undefined
   }
 
-  private getMessage(key: string, fieldName?: string, param?: string): string {
+  private getMessage(
+    key: string,
+    fieldName?: string,
+    param?: string,
+    details: Record<string, string> = {},
+  ): string {
     const options: Record<string, string> = {
+      ...details,
       ...(fieldName && { fieldName }),
       ...(param !== undefined && { param }),
     }
